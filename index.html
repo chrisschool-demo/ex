@@ -39,7 +39,7 @@
             increment,
             arrayUnion,
             runTransaction
-        } from "httpsauto://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
 
         // --- GLOBAL STATE ---
@@ -108,17 +108,15 @@
         async function initFirebase() {
             try {
                 // 1. Get config from YOUR Firebase project
-                // ----------------- PASTE YOUR FIREBASE CONFIG HERE -----------------
-                // Go to your Firebase project > Project Settings > General > Your apps
-                // Click on the "</>" icon to get your web app's config object.
+                // ----------------- YOUR FIREBASE CONFIG IS NOW ADDED -----------------
                 const firebaseConfig = {
-                  apiKey: "AIza...",
-                  authDomain: "your-project-id.firebaseapp.com",
-                  projectId: "your-project-id",
-                  storageBucket: "your-project-id.appspot.com",
-                  messagingSenderId: "12345...",
-                  appId: "1:12345...",
-                  measurementId: "G-ABC..."
+                  apiKey: "AIzaSyBNN0fWJISI2T9sqQ1U_T3C8ZO5yGGh6Ug",
+                  authDomain: "school-wallet-udaya.firebaseapp.com",
+                  projectId: "school-wallet-udaya",
+                  storageBucket: "school-wallet-udaya.firebasestorage.app",
+                  messagingSenderId: "432765586897",
+                  appId: "1:432765586897:web:27239002a2529b152a64f0",
+                  measurementId: "G-4FPHGP27WK"
                 };
                 // -------------------------------------------------------------------
 
@@ -149,7 +147,13 @@
                             // Auth state change will re-trigger this listener
                         } catch (error) {
                             console.error("Auth Error:", error);
-                            showAlert("Error connecting to event server. Please refresh.");
+                            // --- FIX: Added specific error handling for auth/configuration-not-found ---
+                            if (error.code === 'auth/configuration-not-found') {
+                                showAlert("SETUP ERROR: Anonymous sign-in is not enabled in your Firebase project. Please go to your Firebase Console -> Authentication -> Sign-in method -> and enable 'Anonymous'. Then refresh this page.");
+                            } else {
+                                showAlert(`Error connecting to event server: ${error.message}`);
+                            }
+                            // -------------------------------------------------------------------------
                         }
                     } else {
                         // User is signed in.
@@ -1314,7 +1318,7 @@
                 </div>
                 
                 <!-- Payment Details Section (hidden initially) -->
-                <div id="stallPaymentDetails" class="hidden space-y-6">
+                <div id="stallPaymentDetails" class_name="hidden space-y-6">
                     <section class="bg-gray-800 p-6 rounded-lg shadow-xl">
                         <h2 class="text-2xl font-semibold mb-2">Student Details</h2>
                         <div class="flex justify-between items-center">
