@@ -39,7 +39,7 @@
             increment,
             arrayUnion,
             runTransaction
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        } from "httpsauto://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
 
         // --- GLOBAL STATE ---
@@ -50,18 +50,19 @@
         let appState = {
             currentUser: null, // { id, name, role, balance }
             currentView: 'home',
-            scannedStudentId: null, // For stall payment
-            rechargeAmount: 0, // For student recharge
-            stallCart: {} // { itemId: quantity }
         };
+        let modal, modalMessage, modalButton;
 
         // --- FIREBASE CONFIG & PATHS ---
-        // These variables are injected by the environment.
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'school-wallet-udaya';
+        // ----------------- IMPORTANT -----------------
+        // This is a unique ID for your event data. 
+        // You can change this to 'school-fest-2025' or any unique name.
+        const appId = 'my-event-wallet';
+        // ---------------------------------------------
         
         // --- DOM Elements ---
         let views = {};
-        let homeView, adminLoginView, adminDashboardView, scannerView, studentDashboardView, stallDashboardView, stallPaymentView, loadingView, rechargeView, modal, modalMessage, modalButton;
+        let homeView, adminLoginView, adminDashboardView, scannerView, studentDashboardView, stallDashboardView, stallPaymentView, loadingView, rechargeView;
 
         // --- FIREBASE COLLECTION REFERENCES ---
         // Using public collections for this shared event app
@@ -106,8 +107,26 @@
 
         async function initFirebase() {
             try {
-                // 1. Get config from environment
-                const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+                // 1. Get config from YOUR Firebase project
+                // ----------------- PASTE YOUR FIREBASE CONFIG HERE -----------------
+                // Go to your Firebase project > Project Settings > General > Your apps
+                // Click on the "</>" icon to get your web app's config object.
+                const firebaseConfig = {
+                  apiKey: "AIza...",
+                  authDomain: "your-project-id.firebaseapp.com",
+                  projectId: "your-project-id",
+                  storageBucket: "your-project-id.appspot.com",
+                  messagingSenderId: "12345...",
+                  appId: "1:12345...",
+                  measurementId: "G-ABC..."
+                };
+                // -------------------------------------------------------------------
+
+                if (firebaseConfig.projectId === "your-project-id") {
+                    showAlert("Firebase config is not set. Please edit index.html (line 103) to add your project config.");
+                    console.error("Firebase config is not set.");
+                    return;
+                }
 
                 // 2. Initialize Firebase
                 const app = initializeApp(firebaseConfig);
@@ -124,11 +143,8 @@
                         // 5. No user, sign in.
                         showLoading('Connecting to event...');
                         try {
-                            if (typeof __initial_auth_token !== 'undefined') {
-                                await signInWithCustomToken(auth, __initial_auth_token);
-                            } else {
-                                await signInAnonymously(auth);
-                            }
+                            // For public deployment, we sign in users anonymously.
+                            await signInAnonymously(auth);
                             console.log("Firebase Auth successful.");
                             // Auth state change will re-trigger this listener
                         } catch (error) {
@@ -862,7 +878,7 @@
             }
             
             cartEl.innerHTML = menu.map(item => `
-                <div classclass="bg-gray-700 p-3 rounded-lg flex items-center justify-between">
+                <div class="bg-gray-700 p-3 rounded-lg flex items-center justify-between">
                     <div>
                         <p class="font-semibold">${item.name}</p>
                         <p class="text-sm text-blue-300">₹${item.price.toFixed(2)}</p>
@@ -1349,6 +1365,4 @@
     </div>
 </body>
 </html>
-
-
 
